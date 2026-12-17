@@ -1,0 +1,91 @@
+# Rime schema
+# encoding: utf-8
+#
+# 英文模式（借鉴 rime-english，使用 ECDICT 词典与释义展示）
+# - 在 rime_ice 中文模式下按 Ctrl+Shift+E 进入本方案，再按一次返回 rime_ice
+# - 同时作为 rime_ice 的依赖方案，提供英文词库的拼写规则与词典编译
+# - 候选样式：垂直列表，继承全局 mac_light / mac_dark 配色与圆角
+
+schema:
+  schema_id: rime_english
+  name: English (ECDICT)
+  version: "0.1"
+  description: |
+    借用 rime-english 的英文输入与释义展示实现，适配 rime-ice。
+    输入英文单词时显示音标和中文释义，支持通配符 * ? 查词。
+
+switches:
+  - name: ascii_mode
+    reset: 1
+    states: [ 中文, 英文 ]
+  - name: num_selection
+    states: [ 数字选词关, 数字选词开 ]
+  - name: fold_comments
+    states: [ 展开, 叠起 ]
+
+style:
+  candidate_list_layout: stacked  # 英文模式垂直排列
+  inline_preedit: false           # 在候选窗内显示输入与提示
+
+engine:
+  processors:
+    - lua_processor@*rime_english_switcher
+    - lua_processor@*rime_english_processor
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - fluency_editor
+  segmentors:
+    - lua_segmentor@*rime_english_segmentor
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - table_translator
+  filters:
+    - uniquifier
+    - lua_filter@*rime_english_filter
+
+speller:
+  algebra:
+    - xform/\w/\L$0/
+  delimiter: " '"
+
+translator:
+  tag: raw
+  dictionary: rime_english
+  enable_sentence: false
+  enable_encoder: false
+  enable_user_dict: false
+  delimiter: ""
+  used_punct: "-.'"
+  wildcard: "*?"
+  show_prompt: true
+
+ascii_composer:
+  good_old_caps_lock: true
+  switch_key:
+    Caps_Lock: noop
+    Shift_L: noop
+    Shift_R: noop
+    Control_L: noop
+    Control_R: noop
+
+key_binder:
+  import_preset: default
+
+punctuator:
+  import_preset: default
+
+recognizer:
+  import_preset: default
+
+menu:
+  page_size: 8

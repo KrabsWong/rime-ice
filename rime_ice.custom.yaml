@@ -1,0 +1,23 @@
+# Rime schema customization
+# encoding: utf-8
+#
+# 雾凇拼音自定义配置补丁
+# 这个文件用于覆盖默认配置，不会被更新覆盖
+#
+patch:
+  # 使用自定义的短语文件
+  custom_phrase:
+    dictionary: ""
+    user_dict: my_custom_phrase  # 使用自己的短语文件（不需要 .txt 后缀）
+    db_class: stabledb
+    enable_completion: false
+    enable_sentence: false
+    initial_quality: 99
+
+  # 英文模式（借鉴 rime-english）
+  # rime_english 作为依赖方案：仅用于部署英文词库和独立的英文方案；
+  # 默认中文模式保持 rime-ice 原有 Shift 行为；
+  # 按 Ctrl+Shift+E 由 rime_english_switcher 在 rime_ice / rime_english 之间切换。
+  schema/dependencies/+:
+    - rime_english
+  engine/processors/@before 0: lua_processor@*rime_english_switcher
